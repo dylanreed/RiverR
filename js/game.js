@@ -1,3 +1,5 @@
+import { initInput, getKeys, consumeKeyPress } from './input.js';
+
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -20,6 +22,13 @@ const GameState = {
 let currentState = GameState.TITLE;
 let lastTime = 0;
 
+// Initialize input
+initInput();
+
+// Test position
+let testX = 80;
+let testY = 150;
+
 // Main game loop
 function gameLoop(timestamp) {
     const deltaTime = timestamp - lastTime;
@@ -32,7 +41,17 @@ function gameLoop(timestamp) {
 }
 
 function update(deltaTime) {
-    // Update logic will go here
+    const keys = getKeys();
+
+    // Test movement
+    if (keys.left) testX -= 0.1 * deltaTime;
+    if (keys.right) testX += 0.1 * deltaTime;
+    if (keys.up) testY -= 0.1 * deltaTime;
+    if (keys.down) testY += 0.1 * deltaTime;
+
+    // Clamp to screen
+    testX = Math.max(0, Math.min(GAME_WIDTH - 8, testX));
+    testY = Math.max(0, Math.min(GAME_HEIGHT - 12, testY));
 }
 
 function render() {
@@ -40,9 +59,9 @@ function render() {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Temporary: draw a test rectangle
-    ctx.fillStyle = '#4444FF';
-    ctx.fillRect(60, 80, 40, 32);
+    // Draw test rectangle (will become player)
+    ctx.fillStyle = '#C0C0C0';
+    ctx.fillRect(Math.floor(testX), Math.floor(testY), 8, 12);
 }
 
 // Start the game
