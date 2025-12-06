@@ -6,7 +6,9 @@ const COLORS = {
     ship: '#666666',
     shipDeck: '#888888',
     tank: '#668844',
-    tankTurret: '#556633'
+    tankTurret: '#556633',
+    fuelDepot: '#CC4444',
+    fuelLabel: '#FFFFFF'
 };
 
 class Enemy {
@@ -42,6 +44,12 @@ class Enemy {
                 this.height = 8;
                 this.speed = 0;
                 this.points = 50;
+                break;
+            case 'fuel':
+                this.width = 16;
+                this.height = 10;
+                this.speed = 0;
+                this.points = -200; // Negative - lose points for destroying
                 break;
         }
     }
@@ -112,6 +120,19 @@ class Enemy {
                 // Barrel
                 ctx.fillRect(x + 4, y - 1, 2, 3);
                 break;
+
+            case 'fuel':
+                // Base
+                ctx.fillStyle = COLORS.fuelDepot;
+                ctx.fillRect(x, y + 2, 16, 8);
+                // Top
+                ctx.fillRect(x + 2, y, 12, 3);
+                // F label
+                ctx.fillStyle = COLORS.fuelLabel;
+                ctx.fillRect(x + 6, y + 3, 1, 5);
+                ctx.fillRect(x + 7, y + 3, 3, 1);
+                ctx.fillRect(x + 7, y + 5, 2, 1);
+                break;
         }
     }
 
@@ -164,11 +185,15 @@ export class EnemyManager {
         const riverCenter = (riverLeft + riverRight) / 2;
         const riverWidth = riverRight - riverLeft;
 
-        // Random enemy type
+        // Random enemy type (including fuel depot)
         const rand = Math.random();
         let type, x;
 
-        if (rand < 0.3) {
+        if (rand < 0.15) {
+            // Fuel depot - in river
+            type = 'fuel';
+            x = riverLeft + 10 + Math.random() * (riverWidth - 36);
+        } else if (rand < 0.35) {
             // Helicopter - over river
             type = 'helicopter';
             x = riverLeft + 10 + Math.random() * (riverWidth - 30);

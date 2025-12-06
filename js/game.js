@@ -109,9 +109,17 @@ function update(deltaTime) {
         const playerBounds = player.getBounds();
         for (const enemy of enemies.getEnemies()) {
             if (checkAABB(playerBounds, enemy.getBounds())) {
-                isPlayerDead = true;
-                deathTimer = DEATH_DELAY;
-                break;
+                if (enemy.type === 'fuel') {
+                    // Collect fuel
+                    player.fuel = Math.min(100, player.fuel + 30);
+                    player.score += 80; // Bonus for not shooting it
+                    enemies.removeEnemy(enemy);
+                } else {
+                    // Hit by enemy
+                    isPlayerDead = true;
+                    deathTimer = DEATH_DELAY;
+                    break;
+                }
             }
         }
 
