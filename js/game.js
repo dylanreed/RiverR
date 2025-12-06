@@ -1,6 +1,7 @@
 import { initInput, getKeys, consumeKeyPress } from './input.js';
 import { Player } from './player.js';
 import { Terrain } from './terrain.js';
+import { checkAABB } from './collision.js';
 
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
@@ -31,6 +32,11 @@ initInput();
 const player = new Player(GAME_WIDTH, GAME_HEIGHT);
 const terrain = new Terrain(GAME_WIDTH, GAME_HEIGHT);
 
+// Death tracking
+let isPlayerDead = false;
+let deathTimer = 0;
+const DEATH_DELAY = 1500; // ms before respawn
+
 // Main game loop
 function gameLoop(timestamp) {
     const deltaTime = timestamp - lastTime;
@@ -44,8 +50,35 @@ function gameLoop(timestamp) {
 
 function update(deltaTime) {
     if (currentState === GameState.PLAYING) {
+        if (isPlayerDead) {
+            deathTimer -= deltaTime;
+            if (deathTimer <= 0) {
+                isPlayerDead = false;
+                player.lives--;
+                if (player.lives <= 0) {
+                    currentState = GameState.GAME_OVER;
+                } else {
+                    player.reset();
+                    terrain.initialize();
+                }
+            }
+            return;
+        }
+
         player.update(deltaTime);
         terrain.update(deltaTime, player.speed);
+
+        // Check terrain collision
+        if (terrain.checkCollision(player.getBounds())) {
+            isPlayerDead = true;
+            deathTimer = DEATH_DELAY;
+        }
+
+        // Check fuel
+        if (player.fuel <= 0) {
+            isPlayerDead = true;
+            deathTimer = DEATH_DELAY;
+        }
     }
 }
 
@@ -57,13 +90,42 @@ function render() {
     // Draw terrain (river and banks)
     terrain.render(ctx);
 
-    // Draw player
-    player.render(ctx);
+    // Draw player (flash when dead)
+    if (!isPlayerDead || Math.floor(deathTimer / 100) % 2 === 0) {
+        player.render(ctx);
+    }
 
-    // Draw fuel bar
+    // Draw HUD
+    renderHUD();
+}
+
+function renderHUD() {
+    // Fuel bar background
+    ctx.fillStyle = '#333333';
+    ctx.fillRect(10, GAME_HEIGHT - 10, 62, 6);
+
+    // Fuel bar
     const fuelWidth = Math.floor(player.fuel * 0.6);
-    ctx.fillStyle = player.fuel > 30 ? '#44AA44' : '#AA4444';
-    ctx.fillRect(50, GAME_HEIGHT - 8, fuelWidth, 4);
+    if (player.fuel > 50) {
+        ctx.fillStyle = '#44AA44';
+    } else if (player.fuel > 25) {
+        ctx.fillStyle = '#AAAA44';
+    } else {
+        ctx.fillStyle = '#AA4444';
+    }
+    ctx.fillRect(11, GAME_HEIGHT - 9, fuelWidth, 4);
+
+    // Score
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '8px monospace';
+    ctx.fillText(String(Math.floor(player.score)).padStart(6, '0'), 5, 10);
+
+    // Lives
+    for (let i = 0; i < player.lives; i++) {
+        ctx.fillStyle = '#C0C0C0';
+        ctx.fillRect(GAME_WIDTH - 12 - (i * 10), 4, 4, 6);
+        ctx.fillRect(GAME_WIDTH - 14 - (i * 10), 6, 8, 2);
+    }
 }
 
 // Start the game
