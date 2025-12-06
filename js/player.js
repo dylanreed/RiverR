@@ -57,8 +57,11 @@ export class Player {
         // Clamp horizontal position
         this.x = Math.max(0, Math.min(this.gameWidth - this.width, this.x));
 
-        // Fuel consumption (faster = more fuel)
-        this.fuel -= this.speed * deltaTime * 0.01;
+        // Fuel consumption - burns faster at higher speeds!
+        // Base consumption + speed bonus makes fuel management critical
+        const baseBurn = 0.008;
+        const speedBurn = this.speed * 0.015;
+        this.fuel -= (baseBurn + speedBurn) * deltaTime;
         this.fuel = Math.max(0, this.fuel);
     }
 

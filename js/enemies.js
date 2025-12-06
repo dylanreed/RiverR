@@ -153,7 +153,7 @@ export class EnemyManager {
         this.gameHeight = gameHeight;
         this.enemies = [];
         this.spawnTimer = 0;
-        this.spawnInterval = 2000; // ms between spawns
+        this.spawnInterval = 1500; // Start spawning faster
     }
 
     update(deltaTime, scrollSpeed, gameTime, terrain) {
@@ -168,16 +168,19 @@ export class EnemyManager {
             e.y < this.gameHeight + 40 && e.y > -60 && !e.dead
         );
 
-        // Spawn new enemies (faster over time)
+        // Spawn new enemies - gets MUCH faster over time
+        // Starts at 1500ms, drops to 300ms minimum
         this.spawnTimer += deltaTime;
-        const adjustedInterval = Math.max(500, this.spawnInterval - gameTime * 0.01);
+        const difficultyFactor = Math.min(gameTime / 30000, 1); // Ramps up over 30 seconds
+        const adjustedInterval = Math.max(300, this.spawnInterval * (1 - difficultyFactor * 0.8));
+
         if (this.spawnTimer >= adjustedInterval) {
             this.spawnTimer = 0;
-            this.spawnEnemy(terrain);
+            this.spawnEnemy(terrain, difficultyFactor);
         }
     }
 
-    spawnEnemy(terrain) {
+    spawnEnemy(terrain, difficultyFactor = 0) {
         // Find a segment near the top to know river bounds
         let riverLeft, riverRight;
 
@@ -196,23 +199,26 @@ export class EnemyManager {
         const riverWidth = riverRight - riverLeft;
         if (riverWidth < 60) return; // River too narrow
 
-        // Random enemy type (including fuel depot)
+        // Random enemy type - fuel depots get RARER as difficulty increases
         const rand = Math.random();
         let type, x;
 
-        if (rand < 0.15) {
-            // Fuel depot - in river
+        // Fuel chance decreases from 15% to 5% as difficulty increases
+        const fuelChance = 0.15 - (difficultyFactor * 0.10);
+
+        if (rand < fuelChance) {
+            // Fuel depot - in river (rarer over time!)
             type = 'fuel';
             x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 72);
-        } else if (rand < 0.35) {
+        } else if (rand < fuelChance + 0.25) {
             // Helicopter - over river
             type = 'helicopter';
             x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 60);
-        } else if (rand < 0.5) {
-            // Jet - over river
+        } else if (rand < fuelChance + 0.45) {
+            // Jet - over river (more jets at higher difficulty)
             type = 'jet';
             x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 40);
-        } else if (rand < 0.7) {
+        } else if (rand < fuelChance + 0.65) {
             // Ship - in river
             type = 'ship';
             x = riverLeft + 10 + Math.random() * Math.max(10, riverWidth - 50);

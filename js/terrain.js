@@ -70,14 +70,17 @@ export class Terrain {
 
         // River parameters (2x scale)
         this.riverCenter = gameWidth / 2;
-        this.riverWidth = 160;
+        this.riverWidth = 180;  // Start wider
         this.targetCenter = gameWidth / 2;
-        this.targetWidth = 160;
+        this.targetWidth = 180;
 
         // Distance traveled
         this.distance = 0;
         this.lastBridgeDistance = 0;
-        this.bridgeInterval = 600; // Distance between bridges (2x)
+        this.bridgeInterval = 500; // Bridges more frequent
+
+        // Difficulty tracking
+        this.difficultyDistance = 0;
 
         // Initialize terrain
         this.initialize();
@@ -87,11 +90,12 @@ export class Terrain {
         this.segments = [];
         this.bridges = [];
         this.riverCenter = this.gameWidth / 2;
-        this.riverWidth = 160;
+        this.riverWidth = 180;
         this.targetCenter = this.gameWidth / 2;
-        this.targetWidth = 160;
+        this.targetWidth = 180;
         this.distance = 0;
         this.lastBridgeDistance = 0;
+        this.difficultyDistance = 0;
 
         // Fill screen with initial segments
         for (let y = this.gameHeight; y >= -this.segmentHeight; y -= this.segmentHeight) {
@@ -111,18 +115,31 @@ export class Terrain {
 
         this.segments.unshift(new TerrainSegment(y, leftBank, rightBank));
 
-        // Occasionally change target (2x scale)
-        if (Math.random() < 0.02) {
-            this.targetCenter = 80 + Math.random() * (this.gameWidth - 160);
+        // Difficulty increases with distance - river gets narrower, more erratic
+        const difficultyFactor = Math.min(this.difficultyDistance / 50000, 1);
+
+        // River changes direction more frequently at higher difficulty
+        const changeChance = 0.02 + (difficultyFactor * 0.03); // 2% to 5%
+
+        if (Math.random() < changeChance) {
+            // River center moves more aggressively at higher difficulty
+            const margin = 80 + (difficultyFactor * 40); // Narrower margins
+            this.targetCenter = margin + Math.random() * (this.gameWidth - margin * 2);
         }
-        if (Math.random() < 0.02) {
-            this.targetWidth = 100 + Math.random() * 120; // 100-220 width
+
+        if (Math.random() < changeChance) {
+            // River gets NARROWER as difficulty increases
+            // Starts at 120-200, shrinks to 70-130 at max difficulty
+            const minWidth = 120 - (difficultyFactor * 50);  // 120 -> 70
+            const maxWidth = 200 - (difficultyFactor * 70);  // 200 -> 130
+            this.targetWidth = minWidth + Math.random() * (maxWidth - minWidth);
         }
     }
 
     update(deltaTime, scrollSpeed) {
         const scrollAmount = scrollSpeed * deltaTime;
         this.distance += scrollAmount;
+        this.difficultyDistance += scrollAmount; // Track total distance for difficulty
 
         // Move all segments down
         for (const segment of this.segments) {
@@ -149,13 +166,17 @@ export class Terrain {
             this.addSegment(topY);
         }
 
+        // Bridges appear more frequently as difficulty increases
+        const difficultyFactor = Math.min(this.difficultyDistance / 50000, 1);
+        const currentBridgeInterval = this.bridgeInterval * (1 - difficultyFactor * 0.5); // 500 -> 250
+
         // Spawn bridges at intervals
-        if (this.distance - this.lastBridgeDistance >= this.bridgeInterval) {
+        if (this.distance - this.lastBridgeDistance >= currentBridgeInterval) {
             this.lastBridgeDistance = this.distance;
             const topSegment = this.segments[0];
             if (topSegment) {
                 this.bridges.push(new Bridge(
-                    -10,
+                    -20,
                     topSegment.leftBank,
                     topSegment.rightBank
                 ));
