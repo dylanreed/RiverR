@@ -146,6 +146,9 @@ function update(deltaTime) {
         for (const bullet of bullets.getBullets()) {
             for (const enemy of enemies.getEnemies()) {
                 if (checkAABB(bullet, enemy.getBounds())) {
+                    // Fuel depots are indestructible - bullets pass through
+                    if (enemy.type === 'fuel') continue;
+
                     bullets.removeBullet(bullet);
                     enemies.removeEnemy(enemy);
                     player.score += enemy.points;
