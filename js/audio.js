@@ -81,6 +81,7 @@ export function playExplosion() {
 
 export function playFuelPickup() {
     if (!audioContext) initAudio();
+    if (isMuted) return;
     // Rising tone
     const osc = audioContext.createOscillator();
     const gain = audioContext.createGain();
@@ -101,6 +102,7 @@ export function playFuelPickup() {
 
 export function playDeath() {
     if (!audioContext) initAudio();
+    if (isMuted) return;
     // Descending tone
     const osc = audioContext.createOscillator();
     const gain = audioContext.createGain();
