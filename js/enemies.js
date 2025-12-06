@@ -11,6 +11,7 @@ const COLORS = {
     fuelLabel: '#FFFFFF'
 };
 
+// 2x scale enemy class
 class Enemy {
     constructor(x, y, type) {
         this.x = x;
@@ -20,36 +21,36 @@ class Enemy {
 
         switch (type) {
             case 'helicopter':
-                this.width = 12;
-                this.height = 8;
-                this.speed = 0.02;
+                this.width = 24;
+                this.height = 16;
+                this.speed = 0.04;
                 this.points = 60;
                 this.wobblePhase = Math.random() * Math.PI * 2;
                 break;
             case 'jet':
-                this.width = 8;
-                this.height = 12;
-                this.speed = 0.08;
+                this.width = 16;
+                this.height = 24;
+                this.speed = 0.16;
                 this.points = 100;
                 break;
             case 'ship':
-                this.width = 16;
-                this.height = 8;
-                this.speed = 0.01;
+                this.width = 32;
+                this.height = 16;
+                this.speed = 0.02;
                 this.points = 30;
                 this.direction = Math.random() > 0.5 ? 1 : -1;
                 break;
             case 'tank':
-                this.width = 10;
-                this.height = 8;
+                this.width = 20;
+                this.height = 16;
                 this.speed = 0;
                 this.points = 50;
                 break;
             case 'fuel':
-                this.width = 16;
-                this.height = 10;
+                this.width = 32;
+                this.height = 20;
                 this.speed = 0;
-                this.points = -200; // Negative - lose points for destroying
+                this.points = -200;
                 break;
         }
     }
@@ -57,9 +58,8 @@ class Enemy {
     update(deltaTime, gameTime) {
         switch (this.type) {
             case 'helicopter':
-                // Wobble side to side
                 this.wobblePhase += 0.003 * deltaTime;
-                this.x += Math.sin(this.wobblePhase) * 0.02 * deltaTime;
+                this.x += Math.sin(this.wobblePhase) * 0.04 * deltaTime;
                 break;
             case 'ship':
                 this.x += this.direction * this.speed * deltaTime;
@@ -73,65 +73,65 @@ class Enemy {
 
         switch (this.type) {
             case 'helicopter':
-                // Body
+                // Body (2x)
                 ctx.fillStyle = COLORS.helicopter;
-                ctx.fillRect(x + 2, y + 2, 8, 5);
+                ctx.fillRect(x + 4, y + 4, 16, 10);
                 // Blade (animated)
                 ctx.fillStyle = COLORS.helicopterBlade;
                 if (Math.floor(gameTime / 100) % 2 === 0) {
-                    ctx.fillRect(x, y, 12, 2);
+                    ctx.fillRect(x, y, 24, 4);
                 } else {
-                    ctx.fillRect(x + 4, y, 4, 2);
+                    ctx.fillRect(x + 8, y, 8, 4);
                 }
                 // Tail
-                ctx.fillRect(x + 9, y + 3, 3, 2);
+                ctx.fillRect(x + 18, y + 6, 6, 4);
                 break;
 
             case 'jet':
-                // Body
+                // Body (2x)
                 ctx.fillStyle = COLORS.jet;
-                ctx.fillRect(x + 2, y + 4, 4, 8);
+                ctx.fillRect(x + 4, y + 8, 8, 16);
                 // Wings
-                ctx.fillRect(x, y + 6, 8, 3);
+                ctx.fillRect(x, y + 12, 16, 6);
                 // Nose
                 ctx.fillStyle = COLORS.jetNose;
-                ctx.fillRect(x + 3, y, 2, 5);
+                ctx.fillRect(x + 6, y, 4, 10);
                 break;
 
             case 'ship':
-                // Hull
+                // Hull (2x)
                 ctx.fillStyle = COLORS.ship;
-                ctx.fillRect(x + 2, y + 3, 12, 5);
+                ctx.fillRect(x + 4, y + 6, 24, 10);
                 // Deck
                 ctx.fillStyle = COLORS.shipDeck;
-                ctx.fillRect(x + 4, y + 1, 8, 3);
+                ctx.fillRect(x + 8, y + 2, 16, 6);
                 // Bow
-                ctx.fillRect(x, y + 4, 3, 3);
-                ctx.fillRect(x + 13, y + 4, 3, 3);
+                ctx.fillRect(x, y + 8, 6, 6);
+                ctx.fillRect(x + 26, y + 8, 6, 6);
                 break;
 
             case 'tank':
-                // Body
+                // Body (2x)
                 ctx.fillStyle = COLORS.tank;
-                ctx.fillRect(x, y + 3, 10, 5);
+                ctx.fillRect(x, y + 6, 20, 10);
                 // Turret
                 ctx.fillStyle = COLORS.tankTurret;
-                ctx.fillRect(x + 3, y + 1, 4, 4);
+                ctx.fillRect(x + 6, y + 2, 8, 8);
                 // Barrel
-                ctx.fillRect(x + 4, y - 1, 2, 3);
+                ctx.fillRect(x + 8, y - 2, 4, 6);
                 break;
 
             case 'fuel':
-                // Base
+                // Base (2x)
                 ctx.fillStyle = COLORS.fuelDepot;
-                ctx.fillRect(x, y + 2, 16, 8);
+                ctx.fillRect(x, y + 4, 32, 16);
                 // Top
-                ctx.fillRect(x + 2, y, 12, 3);
-                // F label
+                ctx.fillRect(x + 4, y, 24, 6);
+                // F label (2x)
                 ctx.fillStyle = COLORS.fuelLabel;
-                ctx.fillRect(x + 6, y + 3, 1, 5);
-                ctx.fillRect(x + 7, y + 3, 3, 1);
-                ctx.fillRect(x + 7, y + 5, 2, 1);
+                ctx.fillRect(x + 12, y + 6, 2, 10);
+                ctx.fillRect(x + 14, y + 6, 6, 2);
+                ctx.fillRect(x + 14, y + 10, 4, 2);
                 break;
         }
     }
@@ -177,13 +177,12 @@ export class EnemyManager {
     }
 
     spawnEnemy(terrain) {
-        // Find a segment near the top to know river bounds
-        const topSegment = terrain.segments.find(s => s.y < 20 && s.y > -10);
+        // Find a segment near the top to know river bounds (2x scale)
+        const topSegment = terrain.segments.find(s => s.y < 40 && s.y > -20);
         if (!topSegment) return;
 
         const riverLeft = topSegment.leftBank;
         const riverRight = topSegment.rightBank;
-        const riverCenter = (riverLeft + riverRight) / 2;
         const riverWidth = riverRight - riverLeft;
 
         // Random enemy type (including fuel depot)
@@ -191,32 +190,32 @@ export class EnemyManager {
         let type, x;
 
         if (rand < 0.15) {
-            // Fuel depot - in river
+            // Fuel depot - in river (2x scale)
             type = 'fuel';
-            x = riverLeft + 10 + Math.random() * (riverWidth - 36);
+            x = riverLeft + 20 + Math.random() * (riverWidth - 72);
         } else if (rand < 0.35) {
             // Helicopter - over river
             type = 'helicopter';
-            x = riverLeft + 10 + Math.random() * (riverWidth - 30);
+            x = riverLeft + 20 + Math.random() * (riverWidth - 60);
         } else if (rand < 0.5) {
             // Jet - over river
             type = 'jet';
-            x = riverLeft + 10 + Math.random() * (riverWidth - 20);
+            x = riverLeft + 20 + Math.random() * (riverWidth - 40);
         } else if (rand < 0.7) {
             // Ship - in river
             type = 'ship';
-            x = riverLeft + 5 + Math.random() * (riverWidth - 25);
+            x = riverLeft + 10 + Math.random() * (riverWidth - 50);
         } else {
             // Tank - on bank
             type = 'tank';
             if (Math.random() > 0.5) {
-                x = riverLeft - 15;
+                x = riverLeft - 30;
             } else {
-                x = riverRight + 5;
+                x = riverRight + 10;
             }
         }
 
-        this.enemies.push(new Enemy(x, -15, type));
+        this.enemies.push(new Enemy(x, -30, type));
     }
 
     render(ctx, gameTime) {

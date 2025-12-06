@@ -10,9 +10,9 @@ import { initAudio, toggleMute, isSoundMuted, playShoot, playExplosion, playFuel
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
-// Atari 2600 resolution
-const GAME_WIDTH = 160;
-const GAME_HEIGHT = 192;
+// Higher resolution for sharper graphics (2x original Atari 2600)
+const GAME_WIDTH = 320;
+const GAME_HEIGHT = 384;
 
 canvas.width = GAME_WIDTH;
 canvas.height = GAME_HEIGHT;
@@ -59,27 +59,32 @@ function gameLoop(timestamp) {
 
 function update(deltaTime) {
     // Handle pause toggle
-    if (consumeKeyPress('pause') && currentState === GameState.PLAYING) {
-        currentState = GameState.PAUSED;
-        return;
+    if (consumeKeyPress('pause')) {
+        if (currentState === GameState.PLAYING) {
+            currentState = GameState.PAUSED;
+            return;
+        } else if (currentState === GameState.PAUSED) {
+            currentState = GameState.PLAYING;
+            return;
+        }
     }
-    if (consumeKeyPress('pause') && currentState === GameState.PAUSED) {
-        currentState = GameState.PLAYING;
+
+    // Handle start game from title
+    if (currentState === GameState.TITLE) {
+        if (consumeKeyPress('space')) {
+            initAudio();
+            currentState = GameState.PLAYING;
+            resetGame();
+        }
         return;
     }
 
-    // Handle start game
-    if (consumeKeyPress('space') && currentState === GameState.TITLE) {
-        initAudio();
-        currentState = GameState.PLAYING;
-        resetGame();
-        return;
-    }
-
-    // Handle restart
-    if (consumeKeyPress('space') && currentState === GameState.GAME_OVER) {
-        currentState = GameState.PLAYING;
-        resetGame();
+    // Handle restart from game over
+    if (currentState === GameState.GAME_OVER) {
+        if (consumeKeyPress('space')) {
+            currentState = GameState.PLAYING;
+            resetGame();
+        }
         return;
     }
 
@@ -255,23 +260,23 @@ function render() {
     // Draw HUD
     renderHUD();
 
-    // Draw pause overlay
+    // Draw pause overlay (2x scale)
     if (currentState === GameState.PAUSED) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
         ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '8px monospace';
-        ctx.fillText('PAUSED', 60, 96);
+        ctx.font = '16px monospace';
+        ctx.fillText('PAUSED', 120, 192);
     }
 }
 
 function renderHUD() {
-    // Fuel bar background
+    // Fuel bar background (2x scale)
     ctx.fillStyle = '#333333';
-    ctx.fillRect(10, GAME_HEIGHT - 10, 62, 6);
+    ctx.fillRect(20, GAME_HEIGHT - 20, 124, 12);
 
     // Fuel bar
-    const fuelWidth = Math.floor(player.fuel * 0.6);
+    const fuelWidth = Math.floor(player.fuel * 1.2);
     if (player.fuel > 50) {
         ctx.fillStyle = '#44AA44';
     } else if (player.fuel > 25) {
@@ -279,53 +284,53 @@ function renderHUD() {
     } else {
         ctx.fillStyle = '#AA4444';
     }
-    ctx.fillRect(11, GAME_HEIGHT - 9, fuelWidth, 4);
+    ctx.fillRect(22, GAME_HEIGHT - 18, fuelWidth, 8);
 
-    // Score
+    // Score (2x scale)
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '8px monospace';
-    ctx.fillText(String(Math.floor(player.score)).padStart(6, '0'), 5, 10);
+    ctx.font = '16px monospace';
+    ctx.fillText(String(Math.floor(player.score)).padStart(6, '0'), 10, 20);
 
-    // Lives
+    // Lives (2x scale)
     for (let i = 0; i < player.lives; i++) {
         ctx.fillStyle = '#C0C0C0';
-        ctx.fillRect(GAME_WIDTH - 12 - (i * 10), 4, 4, 6);
-        ctx.fillRect(GAME_WIDTH - 14 - (i * 10), 6, 8, 2);
+        ctx.fillRect(GAME_WIDTH - 24 - (i * 20), 8, 8, 12);
+        ctx.fillRect(GAME_WIDTH - 28 - (i * 20), 12, 16, 4);
     }
 
-    // Mute indicator
+    // Mute indicator (2x scale)
     if (isSoundMuted()) {
         ctx.fillStyle = '#666666';
-        ctx.fillRect(GAME_WIDTH - 10, GAME_HEIGHT - 10, 6, 6);
+        ctx.fillRect(GAME_WIDTH - 20, GAME_HEIGHT - 20, 12, 12);
     }
 }
 
 function renderTitleScreen() {
-    // Draw sample river background
+    // Draw sample river background (2x scale)
     ctx.fillStyle = '#228822';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     ctx.fillStyle = '#4444AA';
-    ctx.fillRect(40, 0, 80, GAME_HEIGHT);
+    ctx.fillRect(80, 0, 160, GAME_HEIGHT);
 
-    // Title
+    // Title (2x scale)
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText('RIVER RAID', 40, 60);
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText('RIVER RAID', 80, 120);
 
-    // Instructions
-    ctx.font = '6px monospace';
-    ctx.fillText('ARROWS: MOVE', 45, 100);
-    ctx.fillText('SPACE: FIRE', 48, 112);
-    ctx.fillText('P: PAUSE  M: MUTE', 35, 124);
+    // Instructions (2x scale)
+    ctx.font = '12px monospace';
+    ctx.fillText('ARROWS: MOVE', 90, 200);
+    ctx.fillText('SPACE: FIRE', 96, 224);
+    ctx.fillText('P: PAUSE  M: MUTE', 70, 248);
 
     // Start prompt (blinking)
     if (Math.floor(Date.now() / 500) % 2 === 0) {
-        ctx.fillText('PRESS SPACE', 48, 150);
+        ctx.fillText('PRESS SPACE', 96, 300);
     }
 
     // High score
     if (highScore > 0) {
-        ctx.fillText('HIGH: ' + highScore, 55, 175);
+        ctx.fillText('HIGH: ' + Math.floor(highScore), 110, 350);
     }
 }
 
@@ -335,28 +340,28 @@ function renderGameOverScreen() {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Game over text
+    // Game over text (2x scale)
     ctx.fillStyle = '#FF4444';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText('GAME OVER', 45, 70);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('GAME OVER', 90, 140);
 
     // Score
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '8px monospace';
-    ctx.fillText('SCORE: ' + player.score, 50, 95);
+    ctx.font = '16px monospace';
+    ctx.fillText('SCORE: ' + Math.floor(player.score), 100, 190);
 
     // High score
     if (player.score >= highScore) {
         ctx.fillStyle = '#FFFF44';
-        ctx.fillText('NEW HIGH SCORE!', 35, 115);
+        ctx.fillText('NEW HIGH SCORE!', 70, 230);
     } else {
-        ctx.fillText('HIGH: ' + highScore, 55, 115);
+        ctx.fillText('HIGH: ' + Math.floor(highScore), 110, 230);
     }
 
     // Restart prompt
     if (Math.floor(Date.now() / 500) % 2 === 0) {
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText('PRESS SPACE', 48, 145);
+        ctx.fillText('PRESS SPACE', 96, 290);
     }
 }
 

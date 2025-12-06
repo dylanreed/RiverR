@@ -17,13 +17,13 @@ class TerrainSegment {
     }
 }
 
-// Bridge class
+// Bridge class (2x scale)
 class Bridge {
     constructor(y, leftX, rightX) {
         this.y = y;
         this.leftX = leftX;
         this.rightX = rightX;
-        this.height = 8;
+        this.height = 16;
         this.destroyed = false;
         this.health = 3; // Takes 3 hits to destroy
     }
@@ -48,14 +48,14 @@ class Bridge {
         ctx.fillStyle = BRIDGE_COLOR;
         ctx.fillRect(x, y, width, this.height);
 
-        // Details
+        // Details (2x scale)
         ctx.fillStyle = BRIDGE_DETAIL;
-        ctx.fillRect(x, y + 2, width, 1);
-        ctx.fillRect(x, y + 5, width, 1);
+        ctx.fillRect(x, y + 4, width, 2);
+        ctx.fillRect(x, y + 10, width, 2);
 
         // Supports
-        ctx.fillRect(x + 2, y, 2, this.height);
-        ctx.fillRect(x + width - 4, y, 2, this.height);
+        ctx.fillRect(x + 4, y, 4, this.height);
+        ctx.fillRect(x + width - 8, y, 4, this.height);
     }
 }
 
@@ -65,18 +65,18 @@ export class Terrain {
         this.gameHeight = gameHeight;
         this.segments = [];
         this.bridges = [];
-        this.segmentHeight = 2;
+        this.segmentHeight = 4; // 2x scale
 
-        // River parameters
+        // River parameters (2x scale)
         this.riverCenter = gameWidth / 2;
-        this.riverWidth = 80;
+        this.riverWidth = 160;
         this.targetCenter = gameWidth / 2;
-        this.targetWidth = 80;
+        this.targetWidth = 160;
 
         // Distance traveled
         this.distance = 0;
         this.lastBridgeDistance = 0;
-        this.bridgeInterval = 300; // Distance between bridges
+        this.bridgeInterval = 600; // Distance between bridges (2x)
 
         // Initialize terrain
         this.initialize();
@@ -86,9 +86,9 @@ export class Terrain {
         this.segments = [];
         this.bridges = [];
         this.riverCenter = this.gameWidth / 2;
-        this.riverWidth = 80;
+        this.riverWidth = 160;
         this.targetCenter = this.gameWidth / 2;
-        this.targetWidth = 80;
+        this.targetWidth = 160;
         this.distance = 0;
         this.lastBridgeDistance = 0;
 
@@ -110,12 +110,12 @@ export class Terrain {
 
         this.segments.unshift(new TerrainSegment(y, leftBank, rightBank));
 
-        // Occasionally change target
+        // Occasionally change target (2x scale)
         if (Math.random() < 0.02) {
-            this.targetCenter = 40 + Math.random() * (this.gameWidth - 80);
+            this.targetCenter = 80 + Math.random() * (this.gameWidth - 160);
         }
         if (Math.random() < 0.02) {
-            this.targetWidth = 50 + Math.random() * 60; // 50-110 width
+            this.targetWidth = 100 + Math.random() * 120; // 100-220 width
         }
     }
 
@@ -210,13 +210,13 @@ export class Terrain {
         return false;
     }
 
-    // Check if bounds overlap with land
+    // Check if bounds overlap with land (2x scale collision margin)
     checkCollision(bounds) {
         const points = [
-            { x: bounds.x + 2, y: bounds.y + 2 },
-            { x: bounds.x + bounds.width - 2, y: bounds.y + 2 },
-            { x: bounds.x + 2, y: bounds.y + bounds.height - 2 },
-            { x: bounds.x + bounds.width - 2, y: bounds.y + bounds.height - 2 }
+            { x: bounds.x + 4, y: bounds.y + 4 },
+            { x: bounds.x + bounds.width - 4, y: bounds.y + 4 },
+            { x: bounds.x + 4, y: bounds.y + bounds.height - 4 },
+            { x: bounds.x + bounds.width - 4, y: bounds.y + bounds.height - 4 }
         ];
 
         for (const point of points) {

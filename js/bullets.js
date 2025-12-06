@@ -1,6 +1,7 @@
-const BULLET_SPEED = 0.3;
-const BULLET_WIDTH = 2;
-const BULLET_HEIGHT = 6;
+// 2x scale
+const BULLET_SPEED = 0.6;
+const BULLET_WIDTH = 4;
+const BULLET_HEIGHT = 12;
 const FIRE_COOLDOWN = 150; // ms between shots
 
 export class BulletManager {

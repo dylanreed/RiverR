@@ -7,21 +7,21 @@ const COLORS = {
     wing: '#888888'
 };
 
-// Player constants
-const MOVE_SPEED = 0.08;
-const MIN_SPEED = 0.02;
-const MAX_SPEED = 0.1;
-const SPEED_CHANGE = 0.0001;
+// Player constants (2x scale)
+const MOVE_SPEED = 0.16;
+const MIN_SPEED = 0.04;
+const MAX_SPEED = 0.2;
+const SPEED_CHANGE = 0.0002;
 
 export class Player {
     constructor(gameWidth, gameHeight) {
         this.gameWidth = gameWidth;
         this.gameHeight = gameHeight;
-        this.width = 8;
-        this.height = 14;
+        this.width = 16;
+        this.height = 28;
         this.x = gameWidth / 2 - this.width / 2;
-        this.y = gameHeight - 30;
-        this.speed = 0.05; // Scroll speed
+        this.y = gameHeight - 60;
+        this.speed = 0.1; // Scroll speed
         this.fuel = 100;
         this.lives = 3;
         this.score = 0;
@@ -29,8 +29,8 @@ export class Player {
 
     reset() {
         this.x = this.gameWidth / 2 - this.width / 2;
-        this.y = this.gameHeight - 30;
-        this.speed = 0.05;
+        this.y = this.gameHeight - 60;
+        this.speed = 0.1;
         this.fuel = 100;
     }
 
@@ -65,21 +65,21 @@ export class Player {
         const x = Math.floor(this.x);
         const y = Math.floor(this.y);
 
-        // Main body
+        // Main body (2x scale)
         ctx.fillStyle = COLORS.body;
-        ctx.fillRect(x + 2, y + 4, 4, 10);
+        ctx.fillRect(x + 4, y + 8, 8, 20);
 
         // Wings
         ctx.fillStyle = COLORS.wing;
-        ctx.fillRect(x, y + 6, 8, 3);
+        ctx.fillRect(x, y + 12, 16, 6);
 
         // Nose
         ctx.fillStyle = COLORS.nose;
-        ctx.fillRect(x + 3, y, 2, 5);
+        ctx.fillRect(x + 6, y, 4, 10);
 
         // Tail
         ctx.fillStyle = COLORS.wing;
-        ctx.fillRect(x + 2, y + 12, 4, 2);
+        ctx.fillRect(x + 4, y + 24, 8, 4);
     }
 
     getBounds() {
