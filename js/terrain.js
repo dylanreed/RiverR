@@ -164,11 +164,15 @@ export class Terrain {
 
     render(ctx) {
         // Draw each segment
-        for (const segment of this.segments) {
+        for (let i = 0; i < this.segments.length; i++) {
+            const segment = this.segments[i];
             const y = Math.floor(segment.y);
 
+            // Alternate bank colors slightly for texture
+            const bankColor = i % 4 < 2 ? COLORS.bank : COLORS.bankDark;
+
             // Left bank
-            ctx.fillStyle = COLORS.bank;
+            ctx.fillStyle = bankColor;
             ctx.fillRect(0, y, Math.floor(segment.leftBank), this.segmentHeight);
 
             // River
@@ -181,7 +185,7 @@ export class Terrain {
             );
 
             // Right bank
-            ctx.fillStyle = COLORS.bank;
+            ctx.fillStyle = bankColor;
             ctx.fillRect(
                 Math.floor(segment.rightBank),
                 y,

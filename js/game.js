@@ -111,6 +111,9 @@ function update(deltaTime) {
         player.update(deltaTime);
         terrain.update(deltaTime, player.speed);
 
+        // Add score based on distance traveled
+        player.score += player.speed * deltaTime * 0.5;
+
         // Handle mute toggle
         if (consumeKeyPress('mute')) {
             toggleMute();

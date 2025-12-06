@@ -167,9 +167,10 @@ export class EnemyManager {
             e.y < this.gameHeight + 20 && e.y > -20 && !e.dead
         );
 
-        // Spawn new enemies
+        // Spawn new enemies (faster over time)
         this.spawnTimer += deltaTime;
-        if (this.spawnTimer >= this.spawnInterval) {
+        const adjustedInterval = Math.max(500, this.spawnInterval - gameTime * 0.01);
+        if (this.spawnTimer >= adjustedInterval) {
             this.spawnTimer = 0;
             this.spawnEnemy(terrain);
         }
