@@ -2,6 +2,7 @@ import { initInput, getKeys, consumeKeyPress } from './input.js';
 import { Player } from './player.js';
 import { Terrain } from './terrain.js';
 import { checkAABB } from './collision.js';
+import { BulletManager } from './bullets.js';
 
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
@@ -31,6 +32,10 @@ initInput();
 // Game objects
 const player = new Player(GAME_WIDTH, GAME_HEIGHT);
 const terrain = new Terrain(GAME_WIDTH, GAME_HEIGHT);
+const bullets = new BulletManager(GAME_WIDTH, GAME_HEIGHT);
+
+// Game time tracking
+let gameTime = 0;
 
 // Death tracking
 let isPlayerDead = false;
@@ -60,6 +65,7 @@ function update(deltaTime) {
                 } else {
                     player.reset();
                     terrain.initialize();
+                    bullets.clear();
                 }
             }
             return;
@@ -67,6 +73,19 @@ function update(deltaTime) {
 
         player.update(deltaTime);
         terrain.update(deltaTime, player.speed);
+
+        // Handle shooting
+        if (consumeKeyPress('space')) {
+            const playerBounds = player.getBounds();
+            bullets.fire(
+                playerBounds.x + playerBounds.width / 2,
+                playerBounds.y,
+                gameTime
+            );
+        }
+
+        bullets.update(deltaTime, player.speed);
+        gameTime += deltaTime;
 
         // Check terrain collision
         if (terrain.checkCollision(player.getBounds())) {
@@ -89,6 +108,9 @@ function render() {
 
     // Draw terrain (river and banks)
     terrain.render(ctx);
+
+    // Draw bullets
+    bullets.render(ctx);
 
     // Draw player (flash when dead)
     if (!isPlayerDead || Math.floor(deathTimer / 100) % 2 === 0) {
