@@ -4,6 +4,7 @@ import { Terrain } from './terrain.js';
 import { checkAABB } from './collision.js';
 import { BulletManager } from './bullets.js';
 import { EnemyManager } from './enemies.js';
+import { initAudio, toggleMute, isSoundMuted, playShoot, playExplosion, playFuelPickup, playDeath } from './audio.js';
 
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
@@ -77,14 +78,21 @@ function update(deltaTime) {
         player.update(deltaTime);
         terrain.update(deltaTime, player.speed);
 
+        // Handle mute toggle
+        if (consumeKeyPress('mute')) {
+            toggleMute();
+        }
+
         // Handle shooting
         if (consumeKeyPress('space')) {
             const playerBounds = player.getBounds();
-            bullets.fire(
+            if (bullets.fire(
                 playerBounds.x + playerBounds.width / 2,
                 playerBounds.y,
                 gameTime
-            );
+            )) {
+                playShoot();
+            }
         }
 
         bullets.update(deltaTime, player.speed);
@@ -100,6 +108,7 @@ function update(deltaTime) {
                     bullets.removeBullet(bullet);
                     enemies.removeEnemy(enemy);
                     player.score += enemy.points;
+                    playExplosion();
                     break;
                 }
             }
@@ -113,6 +122,7 @@ function update(deltaTime) {
                     terrain.damageBridge(bridge);
                     if (bridge.destroyed) {
                         player.score += 500;
+                        playExplosion();
                     }
                     break;
                 }
@@ -128,10 +138,12 @@ function update(deltaTime) {
                     player.fuel = Math.min(100, player.fuel + 30);
                     player.score += 80; // Bonus for not shooting it
                     enemies.removeEnemy(enemy);
+                    playFuelPickup();
                 } else {
                     // Hit by enemy
                     isPlayerDead = true;
                     deathTimer = DEATH_DELAY;
+                    playDeath();
                     break;
                 }
             }
@@ -142,6 +154,7 @@ function update(deltaTime) {
             if (!bridge.destroyed && checkAABB(playerBounds, bridge.getBounds())) {
                 isPlayerDead = true;
                 deathTimer = DEATH_DELAY;
+                playDeath();
                 break;
             }
         }
@@ -150,12 +163,14 @@ function update(deltaTime) {
         if (terrain.checkCollision(player.getBounds())) {
             isPlayerDead = true;
             deathTimer = DEATH_DELAY;
+            playDeath();
         }
 
         // Check fuel
         if (player.fuel <= 0) {
             isPlayerDead = true;
             deathTimer = DEATH_DELAY;
+            playDeath();
         }
     }
 }
@@ -209,6 +224,12 @@ function renderHUD() {
         ctx.fillStyle = '#C0C0C0';
         ctx.fillRect(GAME_WIDTH - 12 - (i * 10), 4, 4, 6);
         ctx.fillRect(GAME_WIDTH - 14 - (i * 10), 6, 8, 2);
+    }
+
+    // Mute indicator
+    if (isSoundMuted()) {
+        ctx.fillStyle = '#666666';
+        ctx.fillRect(GAME_WIDTH - 10, GAME_HEIGHT - 10, 6, 6);
     }
 }
 
