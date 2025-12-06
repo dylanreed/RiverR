@@ -3,6 +3,7 @@ import { Player } from './player.js';
 import { Terrain } from './terrain.js';
 import { checkAABB } from './collision.js';
 import { BulletManager } from './bullets.js';
+import { EnemyManager } from './enemies.js';
 
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
@@ -33,6 +34,7 @@ initInput();
 const player = new Player(GAME_WIDTH, GAME_HEIGHT);
 const terrain = new Terrain(GAME_WIDTH, GAME_HEIGHT);
 const bullets = new BulletManager(GAME_WIDTH, GAME_HEIGHT);
+const enemies = new EnemyManager(GAME_WIDTH, GAME_HEIGHT);
 
 // Game time tracking
 let gameTime = 0;
@@ -66,6 +68,7 @@ function update(deltaTime) {
                     player.reset();
                     terrain.initialize();
                     bullets.clear();
+                    enemies.clear();
                 }
             }
             return;
@@ -86,6 +89,31 @@ function update(deltaTime) {
 
         bullets.update(deltaTime, player.speed);
         gameTime += deltaTime;
+
+        // Update enemies
+        enemies.update(deltaTime, player.speed, gameTime, terrain);
+
+        // Check bullet-enemy collisions
+        for (const bullet of bullets.getBullets()) {
+            for (const enemy of enemies.getEnemies()) {
+                if (checkAABB(bullet, enemy.getBounds())) {
+                    bullets.removeBullet(bullet);
+                    enemies.removeEnemy(enemy);
+                    player.score += enemy.points;
+                    break;
+                }
+            }
+        }
+
+        // Check player-enemy collisions
+        const playerBounds = player.getBounds();
+        for (const enemy of enemies.getEnemies()) {
+            if (checkAABB(playerBounds, enemy.getBounds())) {
+                isPlayerDead = true;
+                deathTimer = DEATH_DELAY;
+                break;
+            }
+        }
 
         // Check terrain collision
         if (terrain.checkCollision(player.getBounds())) {
@@ -111,6 +139,9 @@ function render() {
 
     // Draw bullets
     bullets.render(ctx);
+
+    // Draw enemies
+    enemies.render(ctx, gameTime);
 
     // Draw player (flash when dead)
     if (!isPlayerDead || Math.floor(deathTimer / 100) % 2 === 0) {
