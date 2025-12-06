@@ -5,6 +5,9 @@ const COLORS = {
     bankDark: '#116611'
 };
 
+const BRIDGE_COLOR = '#888888';
+const BRIDGE_DETAIL = '#666666';
+
 // Terrain segment
 class TerrainSegment {
     constructor(y, leftBank, rightBank) {
@@ -14,11 +17,54 @@ class TerrainSegment {
     }
 }
 
+// Bridge class
+class Bridge {
+    constructor(y, leftX, rightX) {
+        this.y = y;
+        this.leftX = leftX;
+        this.rightX = rightX;
+        this.height = 8;
+        this.destroyed = false;
+        this.health = 3; // Takes 3 hits to destroy
+    }
+
+    getBounds() {
+        return {
+            x: this.leftX,
+            y: this.y,
+            width: this.rightX - this.leftX,
+            height: this.height
+        };
+    }
+
+    render(ctx) {
+        if (this.destroyed) return;
+
+        const x = Math.floor(this.leftX);
+        const y = Math.floor(this.y);
+        const width = Math.floor(this.rightX - this.leftX);
+
+        // Main bridge
+        ctx.fillStyle = BRIDGE_COLOR;
+        ctx.fillRect(x, y, width, this.height);
+
+        // Details
+        ctx.fillStyle = BRIDGE_DETAIL;
+        ctx.fillRect(x, y + 2, width, 1);
+        ctx.fillRect(x, y + 5, width, 1);
+
+        // Supports
+        ctx.fillRect(x + 2, y, 2, this.height);
+        ctx.fillRect(x + width - 4, y, 2, this.height);
+    }
+}
+
 export class Terrain {
     constructor(gameWidth, gameHeight) {
         this.gameWidth = gameWidth;
         this.gameHeight = gameHeight;
         this.segments = [];
+        this.bridges = [];
         this.segmentHeight = 2;
 
         // River parameters
@@ -29,6 +75,8 @@ export class Terrain {
 
         // Distance traveled
         this.distance = 0;
+        this.lastBridgeDistance = 0;
+        this.bridgeInterval = 300; // Distance between bridges
 
         // Initialize terrain
         this.initialize();
@@ -36,11 +84,13 @@ export class Terrain {
 
     initialize() {
         this.segments = [];
+        this.bridges = [];
         this.riverCenter = this.gameWidth / 2;
         this.riverWidth = 80;
         this.targetCenter = this.gameWidth / 2;
         this.targetWidth = 80;
         this.distance = 0;
+        this.lastBridgeDistance = 0;
 
         // Fill screen with initial segments
         for (let y = this.gameHeight; y >= -this.segmentHeight; y -= this.segmentHeight) {
@@ -78,16 +128,37 @@ export class Terrain {
             segment.y += scrollAmount;
         }
 
+        // Move bridges down
+        for (const bridge of this.bridges) {
+            bridge.y += scrollAmount;
+        }
+
         // Remove segments that are off-screen
         while (this.segments.length > 0 &&
                this.segments[this.segments.length - 1].y > this.gameHeight + this.segmentHeight) {
             this.segments.pop();
         }
 
+        // Remove bridges that are off-screen
+        this.bridges = this.bridges.filter(b => b.y < this.gameHeight + 20);
+
         // Add new segments at the top
         while (this.segments.length === 0 || this.segments[0].y > -this.segmentHeight) {
             const topY = this.segments.length > 0 ? this.segments[0].y - this.segmentHeight : 0;
             this.addSegment(topY);
+        }
+
+        // Spawn bridges at intervals
+        if (this.distance - this.lastBridgeDistance >= this.bridgeInterval) {
+            this.lastBridgeDistance = this.distance;
+            const topSegment = this.segments[0];
+            if (topSegment) {
+                this.bridges.push(new Bridge(
+                    -10,
+                    topSegment.leftBank,
+                    topSegment.rightBank
+                ));
+            }
         }
     }
 
@@ -118,6 +189,11 @@ export class Terrain {
                 this.segmentHeight
             );
         }
+
+        // Draw bridges
+        for (const bridge of this.bridges) {
+            bridge.render(ctx);
+        }
     }
 
     // Check if a point is on land (for collision)
@@ -145,5 +221,16 @@ export class Terrain {
             }
         }
         return false;
+    }
+
+    getBridges() {
+        return this.bridges;
+    }
+
+    damageBridge(bridge) {
+        bridge.health--;
+        if (bridge.health <= 0) {
+            bridge.destroyed = true;
+        }
     }
 }

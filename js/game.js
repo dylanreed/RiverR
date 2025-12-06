@@ -105,6 +105,20 @@ function update(deltaTime) {
             }
         }
 
+        // Check bullet-bridge collisions
+        for (const bullet of bullets.getBullets()) {
+            for (const bridge of terrain.getBridges()) {
+                if (!bridge.destroyed && checkAABB(bullet, bridge.getBounds())) {
+                    bullets.removeBullet(bullet);
+                    terrain.damageBridge(bridge);
+                    if (bridge.destroyed) {
+                        player.score += 500;
+                    }
+                    break;
+                }
+            }
+        }
+
         // Check player-enemy collisions
         const playerBounds = player.getBounds();
         for (const enemy of enemies.getEnemies()) {
@@ -120,6 +134,15 @@ function update(deltaTime) {
                     deathTimer = DEATH_DELAY;
                     break;
                 }
+            }
+        }
+
+        // Check player-bridge collisions
+        for (const bridge of terrain.getBridges()) {
+            if (!bridge.destroyed && checkAABB(playerBounds, bridge.getBounds())) {
+                isPlayerDead = true;
+                deathTimer = DEATH_DELAY;
+                break;
             }
         }
 
