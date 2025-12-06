@@ -163,9 +163,9 @@ export class EnemyManager {
             enemy.update(deltaTime, gameTime);
         }
 
-        // Remove off-screen enemies
+        // Remove off-screen enemies (expanded bounds for 2x scale)
         this.enemies = this.enemies.filter(e =>
-            e.y < this.gameHeight + 20 && e.y > -20 && !e.dead
+            e.y < this.gameHeight + 40 && e.y > -60 && !e.dead
         );
 
         // Spawn new enemies (faster over time)
@@ -178,34 +178,44 @@ export class EnemyManager {
     }
 
     spawnEnemy(terrain) {
-        // Find a segment near the top to know river bounds (2x scale)
-        const topSegment = terrain.segments.find(s => s.y < 40 && s.y > -20);
-        if (!topSegment) return;
+        // Find a segment near the top to know river bounds
+        let riverLeft, riverRight;
 
-        const riverLeft = topSegment.leftBank;
-        const riverRight = topSegment.rightBank;
+        const topSegment = terrain.segments.find(s => s.y >= 0 && s.y < 50);
+        if (topSegment) {
+            riverLeft = topSegment.leftBank;
+            riverRight = topSegment.rightBank;
+        } else if (terrain.segments.length > 0) {
+            // Fallback: use first segment
+            riverLeft = terrain.segments[0].leftBank;
+            riverRight = terrain.segments[0].rightBank;
+        } else {
+            return; // No terrain yet
+        }
+
         const riverWidth = riverRight - riverLeft;
+        if (riverWidth < 60) return; // River too narrow
 
         // Random enemy type (including fuel depot)
         const rand = Math.random();
         let type, x;
 
         if (rand < 0.15) {
-            // Fuel depot - in river (2x scale)
+            // Fuel depot - in river
             type = 'fuel';
-            x = riverLeft + 20 + Math.random() * (riverWidth - 72);
+            x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 72);
         } else if (rand < 0.35) {
             // Helicopter - over river
             type = 'helicopter';
-            x = riverLeft + 20 + Math.random() * (riverWidth - 60);
+            x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 60);
         } else if (rand < 0.5) {
             // Jet - over river
             type = 'jet';
-            x = riverLeft + 20 + Math.random() * (riverWidth - 40);
+            x = riverLeft + 20 + Math.random() * Math.max(10, riverWidth - 40);
         } else if (rand < 0.7) {
             // Ship - in river
             type = 'ship';
-            x = riverLeft + 10 + Math.random() * (riverWidth - 50);
+            x = riverLeft + 10 + Math.random() * Math.max(10, riverWidth - 50);
         } else {
             // Tank - on bank
             type = 'tank';
@@ -216,7 +226,7 @@ export class EnemyManager {
             }
         }
 
-        this.enemies.push(new Enemy(x, -30, type));
+        this.enemies.push(new Enemy(x, -40, type));
     }
 
     render(ctx, gameTime) {
