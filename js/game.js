@@ -1,4 +1,5 @@
 import { initInput, getKeys, consumeKeyPress } from './input.js';
+import { Player } from './player.js';
 
 // Canvas setup
 const canvas = document.getElementById('game-canvas');
@@ -19,15 +20,14 @@ const GameState = {
     GAME_OVER: 'gameover'
 };
 
-let currentState = GameState.TITLE;
+let currentState = GameState.PLAYING; // Start in playing for now
 let lastTime = 0;
 
-// Initialize input
+// Initialize systems
 initInput();
 
-// Test position
-let testX = 80;
-let testY = 150;
+// Game objects
+const player = new Player(GAME_WIDTH, GAME_HEIGHT);
 
 // Main game loop
 function gameLoop(timestamp) {
@@ -41,17 +41,9 @@ function gameLoop(timestamp) {
 }
 
 function update(deltaTime) {
-    const keys = getKeys();
-
-    // Test movement
-    if (keys.left) testX -= 0.1 * deltaTime;
-    if (keys.right) testX += 0.1 * deltaTime;
-    if (keys.up) testY -= 0.1 * deltaTime;
-    if (keys.down) testY += 0.1 * deltaTime;
-
-    // Clamp to screen
-    testX = Math.max(0, Math.min(GAME_WIDTH - 8, testX));
-    testY = Math.max(0, Math.min(GAME_HEIGHT - 12, testY));
+    if (currentState === GameState.PLAYING) {
+        player.update(deltaTime);
+    }
 }
 
 function render() {
@@ -59,9 +51,17 @@ function render() {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Draw test rectangle (will become player)
-    ctx.fillStyle = '#C0C0C0';
-    ctx.fillRect(Math.floor(testX), Math.floor(testY), 8, 12);
+    // Draw a test river background
+    ctx.fillStyle = '#4444AA';
+    ctx.fillRect(30, 0, 100, GAME_HEIGHT);
+
+    // Draw player
+    player.render(ctx);
+
+    // Draw fuel bar (temporary HUD test)
+    const fuelWidth = Math.floor(player.fuel * 0.6);
+    ctx.fillStyle = player.fuel > 30 ? '#44AA44' : '#AA4444';
+    ctx.fillRect(50, GAME_HEIGHT - 8, fuelWidth, 4);
 }
 
 // Start the game
