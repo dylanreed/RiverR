@@ -1,10 +1,11 @@
 import { getKeys, consumeKeyPress } from './input.js';
 
-// Atari-style colors
+// Original River Raid player jet - yellow/gold color scheme
 const COLORS = {
-    body: '#C0C0C0',
-    nose: '#CC4444',
-    wing: '#888888'
+    body: '#FFDD00',       // Bright yellow main body
+    nose: '#FFFFFF',       // White nose cone
+    wing: '#DDAA00',       // Slightly darker gold wings
+    outline: '#AA8800'     // Dark gold for depth
 };
 
 // Player constants (2x scale)
@@ -65,21 +66,29 @@ export class Player {
         const x = Math.floor(this.x);
         const y = Math.floor(this.y);
 
-        // Main body (2x scale)
+        // River Raid style jet - triangular/arrow shape
+        // Main fuselage (center body)
         ctx.fillStyle = COLORS.body;
-        ctx.fillRect(x + 4, y + 8, 8, 20);
+        ctx.fillRect(x + 6, y + 4, 4, 20);
 
-        // Wings
+        // Wings - swept back style
         ctx.fillStyle = COLORS.wing;
-        ctx.fillRect(x, y + 12, 16, 6);
+        ctx.fillRect(x, y + 14, 16, 4);
+        ctx.fillRect(x + 2, y + 12, 12, 2);
 
-        // Nose
+        // Nose cone - pointed
         ctx.fillStyle = COLORS.nose;
-        ctx.fillRect(x + 6, y, 4, 10);
+        ctx.fillRect(x + 6, y, 4, 6);
+        ctx.fillRect(x + 7, y - 2, 2, 4);
 
-        // Tail
+        // Tail fins
         ctx.fillStyle = COLORS.wing;
-        ctx.fillRect(x + 4, y + 24, 8, 4);
+        ctx.fillRect(x + 4, y + 22, 2, 4);
+        ctx.fillRect(x + 10, y + 22, 2, 4);
+
+        // Engine/exhaust
+        ctx.fillStyle = COLORS.outline;
+        ctx.fillRect(x + 6, y + 24, 4, 4);
     }
 
     getBounds() {

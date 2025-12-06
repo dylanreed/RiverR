@@ -306,10 +306,10 @@ function renderHUD() {
 }
 
 function renderTitleScreen() {
-    // Draw sample river background (2x scale)
-    ctx.fillStyle = '#228822';
+    // Draw sample river background - brown banks, blue river
+    ctx.fillStyle = '#8B4513';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    ctx.fillStyle = '#4444AA';
+    ctx.fillStyle = '#6688FF';
     ctx.fillRect(80, 0, 160, GAME_HEIGHT);
 
     // Title (2x scale)

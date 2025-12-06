@@ -1,13 +1,14 @@
+// Original River Raid color scheme
 const COLORS = {
-    helicopter: '#AA44AA',
-    helicopterBlade: '#CC66CC',
-    jet: '#AAAAAA',
-    jetNose: '#AA4444',
-    ship: '#666666',
-    shipDeck: '#888888',
-    tank: '#668844',
-    tankTurret: '#556633',
-    fuelDepot: '#CC4444',
+    helicopter: '#00AA00',     // Green helicopter
+    helicopterBlade: '#00DD00',
+    jet: '#FFFF00',            // Yellow enemy jet
+    jetNose: '#FF8800',
+    ship: '#8888FF',           // Blue/purple ship
+    shipDeck: '#AAAAFF',
+    tank: '#00AA00',           // Green tank
+    tankTurret: '#008800',
+    fuelDepot: '#FF4444',      // Red/orange fuel depot
     fuelLabel: '#FFFFFF'
 };
 

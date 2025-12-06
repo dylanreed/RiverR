@@ -1,8 +1,9 @@
-// Atari-style colors
+// Original River Raid color scheme - brown/tan banks, blue river
 const COLORS = {
-    river: '#4444AA',
-    bank: '#228822',
-    bankDark: '#116611'
+    river: '#6688FF',      // Bright blue water
+    riverDark: '#4466DD',  // Slightly darker blue for variety
+    bank: '#8B4513',       // Saddle brown (tan/brown earth)
+    bankDark: '#6B3510'    // Darker brown for texture
 };
 
 const BRIDGE_COLOR = '#888888';
